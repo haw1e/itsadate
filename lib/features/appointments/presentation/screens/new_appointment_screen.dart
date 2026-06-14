@@ -117,9 +117,10 @@ class _NewAppointmentScreenState extends ConsumerState<NewAppointmentScreen> {
     _debounce = Timer(const Duration(milliseconds: 1000), () async {
       // Usamos la API de Photon, que SÍ permite autocompletado y es rapidísima.
       // Le agregamos " Chile" al final del texto para priorizar resultados chilenos.
-      final url = Uri.parse('https://photon.komoot.io/api/?q=$query Chile&limit=5');
+      final encodedQuery = Uri.encodeComponent('$query Chile');
+      final url = Uri.parse('https://photon.komoot.io/api/?q=$encodedQuery&limit=5');
       try {
-        final response = await http.get(url);
+        final response = await http.get(url, headers: {'User-Agent': 'aplicacion_citas'});
         if (response.statusCode == 200) {
           final data = json.decode(response.body);
           final features = data['features'] as List<dynamic>;

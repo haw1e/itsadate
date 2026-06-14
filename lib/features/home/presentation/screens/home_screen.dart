@@ -5,14 +5,31 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/providers/supabase_provider.dart';
 import '../../../../core/providers/user_provider.dart';
+import '../../../../notification_service.dart';
 
 final refreshDatesProvider = StateProvider<int>((ref) => 0);
 
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Usamos Future.microtask para asegurarnos de que el widget está construido
+    // y Riverpod está listo antes de leer el provider.
+    Future.microtask(() {
+      // Llama al servicio para que pida permisos y guarde el token
+      ref.read(notificationServiceProvider).initNotifications();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final supabase = ref.watch(supabaseClientProvider);
     final customUserAsync = ref.watch(customUserProvider);
     final relAsync = ref.watch(relationshipProvider);

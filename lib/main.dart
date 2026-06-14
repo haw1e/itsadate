@@ -1,18 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'core/router/app_router.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
   await dotenv.load(fileName: ".env");
 
+
+  final String supabaseUrl = dotenv.env['SUPABASE_URL']!
+      .replaceAll('"', '')
+      .replaceAll("'", "")
+      .replaceAll(RegExp(r'/rest/v1/?$'), '')
+      .replaceAll(RegExp(r'/$'), '')
+      .trim();
+      
+  final String supabaseAnonKey = dotenv.env['SUPABASE_ANON_KEY']!
+      .replaceAll('"', '')
+      .replaceAll("'", "")
+      .trim();
+
   await Supabase.initialize(
-    url: dotenv.env['SUPABASE_URL']!,
-    anonKey: dotenv.env['SUPABASE_ANON_KEY']!,
+    url: supabaseUrl,
+    anonKey: supabaseAnonKey,
+  );
+
+  // Inicializar Firebase
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
   );
 
   runApp(

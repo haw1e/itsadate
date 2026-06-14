@@ -44,7 +44,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   Future<void> _pickImage(int userId) async {
     final picker = ImagePicker();
-    final pickedFile = await picker.pickImage(source: ImageSource.gallery, maxWidth: 300, imageQuality: 70);
+    final pickedFile = await picker.pickImage(source: ImageSource.gallery, maxWidth: 800, imageQuality: 85);
     
     if (pickedFile == null) return;
     
@@ -94,15 +94,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                GestureDetector(
-                  onTap: () => _pickImage(user['id']),
-                  child: CircleAvatar(
-                    radius: 50,
-                    backgroundColor: Colors.pink.shade100,
-                    backgroundImage: avatarUrl != null && avatarUrl.startsWith('data:image') 
-                        ? MemoryImage(base64Decode(avatarUrl.split(',').last)) 
-                        : null,
-                    child: avatarUrl == null ? const Icon(Icons.add_a_photo, size: 50, color: Colors.pink) : null,
+                Center(
+                  child: GestureDetector(
+                    onTap: () => _pickImage(user['id']),
+                    child: CircleAvatar(
+                      radius: 50,
+                      backgroundColor: Colors.pink.shade100,
+                      backgroundImage: avatarUrl != null && avatarUrl.startsWith('data:image')
+                          ? MemoryImage(base64Decode(avatarUrl.split(',').last))
+                          : null,
+                      child: avatarUrl == null ? const Icon(Icons.add_a_photo, size: 50, color: Colors.pink) : null,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 10),

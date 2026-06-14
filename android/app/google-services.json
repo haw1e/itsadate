@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "574596760663",
+    "project_id": "itsadate-34f9e",
+    "storage_bucket": "itsadate-34f9e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:574596760663:android:2c762f4da95c6edaa6cf12",
+        "android_client_info": {
+          "package_name": "com.example.aplicacion_citas"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB5fmTw2u_bm7vDkIv-dKEZ_dUry6JgQms"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
