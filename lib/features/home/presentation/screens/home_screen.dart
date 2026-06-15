@@ -6,6 +6,8 @@ import 'package:intl/intl.dart';
 import '../../../../core/providers/supabase_provider.dart';
 import '../../../../core/providers/user_provider.dart';
 import '../../../../notification_service.dart';
+import '../../../wheel/presentation/widgets/wheel_access_button.dart';
+
 
 final refreshDatesProvider = StateProvider<int>((ref) => 0);
 
@@ -174,6 +176,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         user2: rel['user2'],
                       ),
                     ),
+                    const SliverToBoxAdapter(child: WheelAccessButton()),
                     const SliverToBoxAdapter(
                       child: Padding(
                         padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),

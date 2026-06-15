@@ -92,10 +92,27 @@ class SavedPlacesWidget extends ConsumerWidget {
                     onTap: () async {
                       final lat = place['location_lat'];
                       final lng = place['location_lng'];
+                      final name = Uri.encodeComponent(place['name'] ?? '');
                       if (lat != null && lng != null) {
-                        final url = Uri.parse('https://www.google.com/maps/search/?api=1&query=$lat,$lng');
-                        if (await canLaunchUrl(url)) {
-                          await launchUrl(url, mode: LaunchMode.externalApplication);
+                        // Google Maps specific URI schemes for better mobile experience
+                        // On Android 'geo:' is often better, on iOS 'maps:' is standard.
+                        // However, 'https://www.google.com/maps/search/?api=1&query=$lat,$lng' is the official cross-platform way.
+                        // Let's use a more robust approach with fallback.
+                        final googleMapsUrl = Uri.parse('https://www.google.com/maps/search/?api=1&query=$lat,$lng');
+                        final appleMapsUrl = Uri.parse('http://maps.apple.com/?q=$name&ll=$lat,$lng');
+                        
+                        try {
+                          if (await canLaunchUrl(googleMapsUrl)) {
+                            await launchUrl(googleMapsUrl, mode: LaunchMode.externalApplication);
+                          } else if (await canLaunchUrl(appleMapsUrl)) {
+                            await launchUrl(appleMapsUrl, mode: LaunchMode.externalApplication);
+                          } else {
+                            // Fallback to browser if both fail
+                            await launchUrl(googleMapsUrl, mode: LaunchMode.platformDefault);
+                          }
+                        } catch (e) {
+                          // Final fallback
+                          debugPrint('Could not launch maps: $e');
                         }
                       }
                     },

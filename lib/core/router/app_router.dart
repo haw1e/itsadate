@@ -8,6 +8,7 @@ import '../../features/admin/presentation/screens/admin_dashboard.dart';
 import '../../features/relationships/presentation/screens/relationship_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/appointments/presentation/screens/appointment_detail_screen.dart';
+import '../../features/wheel/presentation/screens/wheel_screen.dart';
 import '../providers/supabase_provider.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -56,6 +57,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/relationship',
         builder: (context, state) => const RelationshipScreen(),
+      ),
+      GoRoute(
+        path: '/wheel',
+        builder: (context, state) => const WheelScreen(),
       ),
       GoRoute(
         path: '/appointment-detail',
