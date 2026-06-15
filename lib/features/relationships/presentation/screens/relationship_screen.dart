@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/providers/supabase_provider.dart';
 import '../../../../core/providers/user_provider.dart';
+import 'relationship_gallery.dart';
+import 'saved_places_widget.dart';
 
 class RelationshipScreen extends ConsumerStatefulWidget {
   const RelationshipScreen({super.key});
@@ -15,6 +17,7 @@ class RelationshipScreen extends ConsumerStatefulWidget {
 class _RelationshipScreenState extends ConsumerState<RelationshipScreen> {
   final _emailController = TextEditingController();
   bool _isLoading = false;
+  int _selectedIndex = 0;
 
   Future<void> _sendInvite(int myUserId) async {
     if (_emailController.text.isEmpty) return;
@@ -106,7 +109,7 @@ class _RelationshipScreenState extends ConsumerState<RelationshipScreen> {
       body: userAsync.when(
         data: (user) {
           if (user == null) return const Center(child: Text('Error cargando usuario'));
-          final myUserId = user['id'];
+          final myUserId = user['id'] as int? ?? 0;
 
           return relAsync.when(
             data: (rel) {
@@ -185,7 +188,7 @@ class _RelationshipScreenState extends ConsumerState<RelationshipScreen> {
                          _isLoading 
                           ? const CircularProgressIndicator()
                           : ElevatedButton.icon(
-                              onPressed: () => _acceptInvite(rel['id']),
+                              onPressed: () => _acceptInvite(rel['id'] as int? ?? 0),
                               icon: const Icon(Icons.favorite),
                               label: const Text('Aceptar Invitación'),
                             )
@@ -195,34 +198,63 @@ class _RelationshipScreenState extends ConsumerState<RelationshipScreen> {
                 }
               }
 
-              return Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        avatar(currentUser),
-                        const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 16.0),
-                          child: Icon(Icons.favorite, color: Colors.pink, size: 60),
-                        ),
-                        avatar(partner),
-                      ],
-                    ),
-                    const SizedBox(height: 30),
-                    const Text('¡Tu relación está vinculada!', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 10),
-                    Text('Pareja: $partnerName', style: const TextStyle(fontSize: 18, color: Colors.grey)),
-                    const SizedBox(height: 40),
-                    _isLoading 
-                        ? const CircularProgressIndicator()
-                        : ElevatedButton(
-                            style: ElevatedButton.styleFrom(backgroundColor: Colors.red.shade100, foregroundColor: Colors.red.shade900),
-                            onPressed: () => _breakUp(rel['id']),
-                            child: const Text('Quebrar 💔'),
+              return SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 32.0),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          avatar(currentUser),
+                          const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 16.0),
+                            child: Icon(Icons.favorite, color: Colors.pink, size: 60),
                           ),
-                  ],
+                          avatar(partner),
+                        ],
+                      ),
+                      const SizedBox(height: 30),
+                      const Text('¡Tu relación está vinculada!', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 10),
+                      Text('Pareja: $partnerName', style: const TextStyle(fontSize: 18, color: Colors.grey)),
+                      const SizedBox(height: 40),
+                      _isLoading 
+                          ? const CircularProgressIndicator()
+                          : ElevatedButton(
+                              style: ElevatedButton.styleFrom(backgroundColor: Colors.red.shade100, foregroundColor: Colors.red.shade900),
+                              onPressed: () => _breakUp(rel['id'] as int? ?? 0),
+                              child: const Text('Quebrar 💔'),
+                            ),
+                      const SizedBox(height: 40),
+                      const Divider(indent: 32, endIndent: 32),
+                      const SizedBox(height: 20),
+                      Center(
+                        child: SegmentedButton<int>(
+                          segments: const [
+                            ButtonSegment(value: 0, label: Text('Galería'), icon: Icon(Icons.photo_library)),
+                            ButtonSegment(value: 1, label: Text('Lugares'), icon: Icon(Icons.place)),
+                          ],
+                          selected: {_selectedIndex},
+                          onSelectionChanged: (Set<int> newSelection) {
+                            setState(() {
+                              _selectedIndex = newSelection.first;
+                            });
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      _selectedIndex == 0
+                          ? RelationshipGallery(
+                              relationshipId: rel['id'] as int? ?? 0,
+                              currentUserId: myUserId,
+                            )
+                          : SavedPlacesWidget(
+                              relationshipId: rel['id'] as int? ?? 0,
+                              currentUserId: myUserId,
+                            ),
+                    ],
+                  ),
                 ),
               );
             },
