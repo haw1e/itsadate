@@ -26,7 +26,6 @@ class _RelationshipScreenState extends ConsumerState<RelationshipScreen> {
     final supabase = ref.read(supabaseClientProvider);
 
     try {
-      // Find user by email
       final partner = await supabase
           .from('users')
           .select()
@@ -45,7 +44,6 @@ class _RelationshipScreenState extends ConsumerState<RelationshipScreen> {
         return;
       }
 
-      // Create relationship
       await supabase.from('relationships').insert({
         'user1_id': myUserId,
         'user2_id': partnerId,
@@ -114,7 +112,6 @@ class _RelationshipScreenState extends ConsumerState<RelationshipScreen> {
           return relAsync.when(
             data: (rel) {
               if (rel == null) {
-                // No relationship, can send invite
                 return Padding(
                   padding: const EdgeInsets.all(16.0),
                   child: Column(
@@ -141,10 +138,8 @@ class _RelationshipScreenState extends ConsumerState<RelationshipScreen> {
                 );
               }
 
-              // There is a relationship
               final isPending = rel['status'] == 'pending';
               final amIUser1 = rel['user1_id'] == myUserId;
-              
               final partner = amIUser1 ? rel['user2'] : rel['user1'];
               final partnerName = partner != null ? partner['name'] : 'tu pareja';
               final currentUser = amIUser1 ? rel['user1'] : rel['user2'];

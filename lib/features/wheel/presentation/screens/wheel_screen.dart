@@ -91,7 +91,7 @@ class _WheelScreenState extends ConsumerState<WheelScreen> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
-            ...wheels.map((wheel) => _buildWheelButton(wheel)).toList(),
+            ...wheels.map((wheel) => _buildWheelButton(wheel)),
           ],
           if (wheels.length < 4) ...[
             const SizedBox(height: 32),
@@ -152,17 +152,17 @@ class _WheelScreenState extends ConsumerState<WheelScreen> {
   }
 
   Widget _buildEmptyState(BuildContext context) {
-    return Column(
+    return const Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Icon(Icons.casino_outlined, size: 80, color: Colors.pink),
-        const SizedBox(height: 24),
-        const Text(
+        Icon(Icons.casino_outlined, size: 80, color: Colors.pink),
+        SizedBox(height: 24),
+        Text(
           '¡Crea tu primera ruleta!',
           style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.pink),
         ),
-        const SizedBox(height: 12),
-        const Text(
+        SizedBox(height: 12),
+        Text(
           'Puedes tener hasta 4 ruletas diferentes.',
           textAlign: TextAlign.center,
           style: TextStyle(color: Colors.grey),

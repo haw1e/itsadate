@@ -1,19 +1,24 @@
 # 💖 ItsADate!
 
-**ItsADate!** es una aplicación móvil diseñada exclusivamente para parejas. Su objetivo es mantener viva la chispa permitiendo a los usuarios compartir un espacio virtual privado para planificar citas inolvidables y dejarse mensajes de cariño a diario.
+**ItsADate!** es una aplicación móvil diseñada exclusivamente para parejas. Su objetivo es mantener viva la chispa permitiendo a los usuarios compartir un espacio virtual privado para planificar citas inolvidables, recordar momentos especiales y dejarse mensajes de cariño a diario.
 
 ---
 
 ## ✨ Características Principales
 
 *   💌 **Mensajitos Diarios:** Deja notas rápidas a tu pareja (ej. "¡Que tengas un lindo día! ❤️"). Los mensajes tienen un estilo de "estado" y desaparecen automáticamente a las 24 horas.
+*   🎡 **Ruleta de Citas:** ¿No saben qué hacer? Dejen que la suerte decida con una ruleta interactiva de ideas para citas.
 *   📅 **Planificador de Citas:** Organiza salidas especificando fecha, hora y el nombre del plan.
-*   🗺️ **Mapas e integraciones:** 
+*   🗺️ **Mapas e Integraciones:** 
     *   Buscador de direcciones autocompletado impulsado por **Photon (OpenStreetMap)**.
     *   Visualización interactiva del mapa al crear la cita usando `flutter_map`.
-*   🔗 **Vínculo de Pareja:** Sistema de invitaciones donde dos usuarios unifican sus cuentas para compartir el mismo tablero de citas y mensajes.
-*   🔔 **Notificaciones Push:** Recordatorios automatizados 2 días antes de la cita (gestionados por Supabase Edge Functions + Cron).
-*   🛡️ **Panel de Administración:** Vista exclusiva para usuarios con rol de Admin para gestionar cuentas registradas en la plataforma.
+*   ⏳ **Contador de Relación:** Visualiza exactamente cuánto tiempo llevas con tu pareja en años, meses y días a través de una tarjeta interactiva y elegante.
+*   🔗 **Vínculo de Pareja:** Sistema de invitaciones donde dos usuarios unifican sus cuentas para compartir el mismo tablero de citas, mensajes y galería.
+*   🚀 **Actualizaciones OTA (Over-The-Air):** Sistema de actualizaciones automáticas integrado. La aplicación detecta nuevas versiones alojadas en Supabase y permite descargarlas e instalarlas directamente desde la app.
+*   🛡️ **Seguridad y Privacidad:** 
+    *   Protección contra "quiebres" accidentales: El botón de desvincular pareja está ubicado estratégicamente al final de la pantalla y requiere confirmación.
+    *   Row Level Security (RLS) en base de datos para asegurar que solo tú y tu pareja vean su contenido.
+*   🔔 **Notificaciones Push:** Recordatorios automatizados 2 días antes de la cita.
 
 ---
 
@@ -25,13 +30,15 @@ El proyecto está construido con un enfoque moderno y escalable:
 *   **Framework:** Flutter
 *   **Gestor de Estado:** Riverpod (`flutter_riverpod`)
 *   **Enrutamiento:** GoRouter
+*   **Localización:** `flutter_localizations` (Soporte completo para fechas y selectores en español).
 *   **Mapas y Geolocalización:** `flutter_map`, `latlong2`, `geolocator`.
+*   **Actualizaciones:** `ota_update`, `package_info_plus`.
 
 ### Backend (BaaS)
 *   **Plataforma:** Supabase
 *   **Autenticación:** Supabase Auth
-*   **Base de Datos:** PostgreSQL (con Row Level Security para proteger la privacidad de cada pareja).
-*   **Automatización:** `pg_cron` y `pg_net` para disparar webhooks.
+*   **Base de Datos:** PostgreSQL
+*   **Almacenamiento:** Supabase Storage (Buckets públicos para gestión de APKs y actualizaciones).
 
 ---
 
@@ -41,12 +48,12 @@ Sigue estos pasos para compilar la aplicación en tu entorno local:
 
 ### 1. Clonar el Repositorio
 ```bash
-git clone https://github.com/TuUsuario/aplicacion-citas.git
-cd aplicacion-citas/frontend_app
+git clone https://github.com/TuUsuario/itsadate.git
+cd itsadate
 ```
 
 ### 2. Variables de Entorno
-Por seguridad, las claves de Supabase no están incluidas en el repositorio. Debes crear un archivo `.env` en la raíz de la carpeta `frontend_app` con el siguiente formato:
+Crea un archivo `.env` en la raíz de la carpeta con el siguiente formato:
 
 ```env
 SUPABASE_URL=https://tu_id_de_proyecto.supabase.co
@@ -58,16 +65,20 @@ SUPABASE_ANON_KEY=tu_clave_anon_secreta
 flutter pub get
 ```
 
-### 4. Ejecutar la App
-Puedes correrla en un emulador o dispositivo físico conectado:
+### 4. Compilar APK (Release)
+Para generar la versión final optimizada para la mayoría de dispositivos:
 ```bash
-flutter run
+flutter build apk --release --split-per-abi
 ```
+El archivo recomendado se ubicará en: `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`
 
-### 5. Compilar APK (Release)
-```bash
-flutter build apk --release
-```
-El archivo generado se ubicará en: `build/app/outputs/flutter-apk/app-release.apk`
+---
+
+## 📲 Gestión de Actualizaciones (OTA)
+
+Para distribuir nuevas versiones sin tiendas oficiales:
+1. Sube el APK generado a tu bucket `app_updates` en Supabase.
+2. Actualiza el archivo `current_version.json` en el mismo bucket con el nuevo `buildNumber` y la `url` pública del APK.
+3. La aplicación detectará automáticamente el cambio al iniciarse.
 
 **Desarrollado con ❤️ usando Flutter.**
