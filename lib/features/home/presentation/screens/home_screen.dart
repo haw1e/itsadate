@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/providers/supabase_provider.dart';
 import '../../../../core/providers/user_provider.dart';
 import '../../../../notification_service.dart';
+import '../../../../core/services/update_service.dart';
 import '../../../wheel/presentation/widgets/wheel_access_button.dart';
 
 
@@ -27,6 +28,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     Future.microtask(() {
       // Llama al servicio para que pida permisos y guarde el token
       ref.read(notificationServiceProvider).initNotifications();
+      // Revisar actualizaciones OTA
+      UpdateService.checkUpdate(context);
     });
   }
 
